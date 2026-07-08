@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rock Paper Scissors</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #1e1b4b, #4c1d95, #831843);
+    color: #fff;
+    padding: 2rem 1rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 2.25rem;
+    letter-spacing: 0.02em;
+  }
+
+  .choices {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  .choice-btn {
+    font-size: 2.5rem;
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .choice-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.6);
+    transform: translateY(-3px);
+  }
+
+  .choice-btn:active {
+    transform: translateY(0);
+  }
+
+  .battle {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    min-height: 8rem;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .side span:first-child {
+    font-size: 4rem;
+    line-height: 1;
+  }
+
+  .side span:last-child {
+    font-size: 0.9rem;
+    opacity: 0.75;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .vs {
+    font-size: 1.5rem;
+    opacity: 0.6;
+  }
+
+  #result {
+    min-height: 2rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .result-win { color: #4ade80; }
+  .result-lose { color: #f87171; }
+  .result-tie { color: #facc15; }
+
+  .scoreboard {
+    display: flex;
+    gap: 2rem;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 0.75rem;
+    padding: 1rem 2rem;
+  }
+
+  .score-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .score-item span:first-child {
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+
+  .score-item span:last-child {
+    font-size: 0.8rem;
+    opacity: 0.75;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  #reset-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    padding: 0.5rem 1.25rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  #reset-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+</style>
+</head>
+<body>
+
+<h1>Rock · Paper · Scissors</h1>
+
+<div class="choices">
+  <button class="choice-btn" data-choice="rock" aria-label="Rock">🪨</button>
+  <button class="choice-btn" data-choice="paper" aria-label="Paper">📄</button>
+  <button class="choice-btn" data-choice="scissors" aria-label="Scissors">✂️</button>
+</div>
+
+<div class="battle">
+  <div class="side">
+    <span id="player-emoji">❔</span>
+    <span>You</span>
+  </div>
+  <div class="vs">VS</div>
+  <div class="side">
+    <span id="computer-emoji">❔</span>
+    <span>Computer</span>
+  </div>
+</div>
+
+<div id="result">Make your move!</div>
+
+<div class="scoreboard">
+  <div class="score-item">
+    <span id="win-count">0</span>
+    <span>Wins</span>
+  </div>
+  <div class="score-item">
+    <span id="loss-count">0</span>
+    <span>Losses</span>
+  </div>
+  <div class="score-item">
+    <span id="tie-count">0</span>
+    <span>Ties</span>
+  </div>
+</div>
+
+<button id="reset-btn">Reset Score</button>
+
+<script>
+  const CHOICES = ['rock', 'paper', 'scissors'];
+  const EMOJI = { rock: '🪨', paper: '📄', scissors: '✂️' };
+  const BEATS = { rock: 'scissors', paper: 'rock', scissors: 'paper' };
+
+  const score = JSON.parse(localStorage.getItem('rpsScore')) || { wins: 0, losses: 0, ties: 0 };
+
+  const playerEmoji = document.getElementById('player-emoji');
+  const computerEmoji = document.getElementById('computer-emoji');
+  const resultEl = document.getElementById('result');
+  const winCountEl = document.getElementById('win-count');
+  const lossCountEl = document.getElementById('loss-count');
+  const tieCountEl = document.getElementById('tie-count');
+
+  function renderScore() {
+    winCountEl.textContent = score.wins;
+    lossCountEl.textContent = score.losses;
+    tieCountEl.textContent = score.ties;
+  }
+
+  function saveScore() {
+    localStorage.setItem('rpsScore', JSON.stringify(score));
+  }
+
+  function play(playerChoice) {
+    const computerChoice = CHOICES[Math.floor(Math.random() * CHOICES.length)];
+
+    playerEmoji.textContent = EMOJI[playerChoice];
+    computerEmoji.textContent = EMOJI[computerChoice];
+
+    resultEl.classList.remove('result-win', 'result-lose', 'result-tie');
+
+    if (playerChoice === computerChoice) {
+      resultEl.textContent = "It's a tie!";
+      resultEl.classList.add('result-tie');
+      score.ties++;
+    } else if (BEATS[playerChoice] === computerChoice) {
+      resultEl.textContent = 'You win!';
+      resultEl.classList.add('result-win');
+      score.wins++;
+    } else {
+      resultEl.textContent = 'You lose!';
+      resultEl.classList.add('result-lose');
+      score.losses++;
+    }
+
+    renderScore();
+    saveScore();
+  }
+
+  document.querySelectorAll('.choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => play(btn.dataset.choice));
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    score.wins = 0;
+    score.losses = 0;
+    score.ties = 0;
+    playerEmoji.textContent = '❔';
+    computerEmoji.textContent = '❔';
+    resultEl.textContent = 'Make your move!';
+    resultEl.classList.remove('result-win', 'result-lose', 'result-tie');
+    renderScore();
+    saveScore();
+  });
+
+  renderScore();
+</script>
+
+</body>
+</html>
